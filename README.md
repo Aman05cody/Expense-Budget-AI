@@ -2,6 +2,10 @@
 
 A local Streamlit app for tracking income and expenses in Indian rupees. Import a bank statement, review its suggested categories, compare spending with your budget and explore next month's forecast.
 
+## Live demo
+
+Try the app online: [Expense Budget AI Advisor](https://expense-budget-ai.streamlit.app/).
+
 ## Quick start on Windows
 
 Install Python 3.10 or later. Python 3.11 or 3.12 is a convenient choice. Extract the project ZIP, open PowerShell in the directory containing `Expense-Budget-AI`, and run:
