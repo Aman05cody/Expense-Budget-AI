@@ -1,0 +1,14 @@
+# Streamlit also offers Light and Dark in Settings.
+[theme]
+primaryColor = "#14987D"
+
+[server]
+maxUploadSize = 12
+address = "127.0.0.1"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"
+

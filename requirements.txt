@@ -1,0 +1,14 @@
+# Tested with Python 3.12. Python 3.10+ is supported.
+streamlit>=1.60,<2
+pandas>=2.2,<3
+numpy>=1.26,<3
+matplotlib>=3.8,<4
+plotly>=5.24,<7
+scikit-learn>=1.4,<2
+pdfplumber>=0.11,<0.12
+openpyxl>=3.1,<4
+xlrd>=2.0,<3
+XlsxWriter>=3.2,<4
+reportlab>=4.2,<5
+python-dotenv>=1.0,<2
+
