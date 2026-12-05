@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 
 import db
 from demo import load_demo
-from ui import STYLE, brand
+from ui import brand, stylesheet
 from views import budgeting, dashboard, insights, reporting, upload
 
 load_dotenv(db.ROOT / ".env")
@@ -50,7 +50,8 @@ pages = [
     st.Page(reporting.show, title="Reports", url_path="reports", icon=":material/description:"),
 ]
 route = st.navigation(pages, position="hidden")
-st.markdown(STYLE, unsafe_allow_html=True)
+st.session_state["_routes"] = {p.url_path: p for p in pages}
+st.html(stylesheet())
 with st.sidebar:
     brand()
     for page in pages:
@@ -74,9 +75,7 @@ with st.sidebar:
         key=state_key,
     )
     st.session_state["selected_month"] = str(selected)
-    st.caption(
-        "Sample transactions and budgets." if ledger == "demo" else "Your personal SQLite ledger."
-    )
+
 if message := st.session_state.pop("notice", None):
     st.success(message)
 route.run()

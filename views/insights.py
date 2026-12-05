@@ -14,10 +14,12 @@ from ui import header, hero, selection
 def advisor_page():
     ledger, month = selection()
     frame = db.transactions(ledger)
-    header("AI Advisor", "Practical saving ideas based on your recorded spending.")
-    with st.container(border=True):
-        st.subheader("Your saving tips")
-        st.write(f"Review period: {(month - 2).strftime('%B %Y')} – {month.strftime('%B %Y')}.")
+    header("AI Advisor")
+    with st.container(border=True, key="advisor-panel"):
+        st.html(
+            '<div class="advisor-brief"><div class="panel-title">Your saving opportunities</div>'
+            f'<div class="panel-caption">Review period · {(month - 2).strftime("%b %Y")} – {month.strftime("%b %Y")}</div></div>'
+        )
         st.caption(
             f"With a {provider_name().title()} key, this sends monthly category totals and saving scenarios "
             "when you click. Descriptions and uploaded statements stay on this computer. Local tips work offline."
@@ -52,8 +54,15 @@ def prediction_page():
     ledger, month = selection()
     frame = db.transactions(ledger)
     window = training_months(month)
-    header("Prediction", f"Spending forecast for {(month + 1).strftime('%B %Y')}.")
-    method = st.radio("Forecast method", ["Three-month average", "Linear regression"], horizontal=True)
+    header("Spending forecast", f"Estimates for {(month + 1).strftime('%B %Y')}.")
+    method = (
+        st.segmented_control(
+            "Forecast method",
+            ["Three-month average", "Linear regression"],
+            default="Three-month average",
+        )
+        or "Three-month average"
+    )
     st.caption(
         f"Uses {window[0].strftime('%B %Y')} – {window[-1].strftime('%B %Y')}. "
         "The current calendar month is excluded from training while it is in progress."
@@ -75,11 +84,12 @@ def prediction_page():
             ),
         ]
     )
-    st.subheader("Category forecast")
     table = result["table"].copy()
     for name in ("Three-month average", "Linear regression"):
         table[name] = table[name].map(inr)
-    st.dataframe(table, hide_index=True, width="stretch")
+    with st.container(border=True, key="forecast-table"):
+        st.subheader("Category forecast")
+        st.dataframe(table, hide_index=True, width="stretch")
     with st.expander("How these estimates work", expanded=True):
         st.write(
             "The average uses each category's total across three completed calendar months. "

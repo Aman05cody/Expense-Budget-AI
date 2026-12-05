@@ -11,7 +11,7 @@ from analytics import forecast, month_of, totals
 from categorise import CATEGORIES, MODES
 from data_utils import inr
 from reports import excel_report, pdf_report
-from ui import budget_rows, expense_table, header, publish_notice, selection
+from ui import budget_rows, expense_table, header, hero, publish_notice, selection
 
 
 def _extras(ledger, frame, month):
@@ -103,12 +103,12 @@ def _correct(frame, ledger, month):
 
 def show():
     ledger, month = selection()
-    header("Reports", "Search transactions and download a spending report.")
+    header("Transaction reports")
     frame = db.transactions(ledger)
     if frame.empty:
         st.info("Add a transaction on Upload to start your first report.")
         return
-    with st.container(border=True):
+    with st.container(border=True, key="report-filter"):
         dates = st.date_input(
             "Date range",
             (month.start_time.date(), month.end_time.date()),
@@ -143,8 +143,14 @@ def show():
         st.info("No transactions match these filters.")
         return
     spend, income, net = totals(filtered)
+    hero(
+        [
+            ("Net savings", inr(net), "Matching transactions"),
+            ("Income", inr(income), f"{(filtered.kind == 'Income').sum()} credits"),
+            ("Spending", inr(spend), f"{(filtered.kind == 'Expense').sum()} debits"),
+        ]
+    )
     st.subheader(f"Transactions ({len(filtered)})")
-    st.caption(f"Spending {inr(spend)} · Income {inr(income)} · Net savings {inr(net)}")
     expense_table(filtered)
     _correct(filtered, ledger, month)
     st.subheader("Download report")

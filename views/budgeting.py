@@ -7,7 +7,7 @@ from analytics import budget_state, category_totals, month_of, totals
 from categorise import CATEGORIES
 from charts import COLORS
 from data_utils import inr, paise
-from ui import header, publish_notice, selection
+from ui import header, publish_notice, selection, hero
 
 
 def _progress(cat, spent, limit):
@@ -15,7 +15,13 @@ def _progress(cat, spent, limit):
     share = spent / limit if limit else 0
     alert = state in ("Over budget", "Limit reached", "Near limit")
     shade = "#CB485A" if alert else COLORS.get(cat, "#269C7B")
-    tag = "budget-status budget-alert" if alert else "budget-status"
+    tag = (
+        "budget-status budget-alert"
+        if alert
+        else "budget-status budget-ok"
+        if limit
+        else "budget-status"
+    )
     remaining = limit - spent
     detail = (
         f"{inr(abs(remaining))} {'over budget' if remaining < 0 else 'left'}"
@@ -34,9 +40,27 @@ def _progress(cat, spent, limit):
 
 def show():
     ledger, month = selection()
-    header("Budget", f"Monthly spending limits for {month.strftime('%B %Y')}.")
+    header("Monthly budget")
     part = month_of(db.transactions(ledger), month)
     budgets = db.get_budgets(ledger, month)
+    used = totals(part)[0]
+    cap = budgets.get("Overall", 0)
+    remaining = cap - used
+    hero(
+        [
+            (
+                "Budget remaining",
+                inr(remaining) if cap else "—",
+                "Overall monthly limit minus spending" if cap else "Set an overall limit below",
+            ),
+            ("Monthly limit", inr(cap) if cap else "—", month.strftime("%B %Y")),
+            (
+                "Spending to date",
+                inr(used),
+                f"{used / cap:.0%} of monthly limit" if cap else "Recorded expenses",
+            ),
+        ]
+    )
     with st.expander("Edit monthly and category limits", expanded=not bool(budgets)):
         with st.form(f"limits_{ledger}_{month}"):
             st.caption("Enter a limit in rupees. Set it to zero to remove it for this month.")

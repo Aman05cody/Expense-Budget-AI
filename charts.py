@@ -13,14 +13,14 @@ from analytics import category_totals, history
 from data_utils import inr
 
 COLORS = {
-    "Food": "#25AD88",
-    "Travel": "#6398F0",
-    "Shopping": "#AE83DC",
-    "Bills": "#E2AF59",
-    "Entertainment": "#E78090",
-    "Education": "#48ABBD",
-    "Health": "#91AD5B",
-    "Other": "#929AA9",
+    "Food": "#399D85",
+    "Travel": "#72A8EF",
+    "Shopping": "#9B83DA",
+    "Bills": "#536CE1",
+    "Entertainment": "#E99A76",
+    "Education": "#53ACC0",
+    "Health": "#B6AB54",
+    "Other": "#9A9FB2",
 }
 
 
@@ -43,7 +43,7 @@ def category_chart(frame):
         go.Pie(
             labels=values.index,
             values=values / 100,
-            hole=0.70,
+            hole=0.73,
             sort=False,
             direction="clockwise",
             marker=dict(colors=[COLORS[c] for c in values.index]),
@@ -55,13 +55,13 @@ def category_chart(frame):
     fig.update_layout(showlegend=False)
     if len(values):
         fig.add_annotation(
-            text=f"<b>{len(values)}</b><br>categories",
+            text=f"Spent<br><b>{inr(values.sum())}</b>",
             x=0.5,
             y=0.5,
             showarrow=False,
             font=dict(size=15),
         )
-    return _style(fig, 240)
+    return _style(fig, 172)
 
 
 def daily_chart(frame, month):
@@ -75,23 +75,22 @@ def daily_chart(frame, month):
         go.Bar(
             x=days.index,
             y=days / 100,
-            marker_color="#38AB92",
+            marker_color=["#3F57D2" if value == days.max() else "#8499F7" for value in days],
             customdata=[inr(v) for v in days],
             hovertemplate="Day %{x} · %{customdata}<extra></extra>",
         )
     )
-    fig.update_xaxes(
-        title="Day of month", tickmode="array", tickvals=[1, 5, 10, 15, 20, 25, month.days_in_month]
-    )
+    fig.update_xaxes(title=None, tickmode="array", tickvals=[1, 5, 10, 15, 20, 25, month.days_in_month])
     fig.update_yaxes(tickprefix="₹", rangemode="tozero", gridcolor="rgba(130,145,150,.22)")
-    return _style(fig, 285)
+    fig.update_layout(bargap=0.26)
+    return _style(fig, 235)
 
 
 def trend_chart(frame, month):
     months = pd.period_range(end=month, periods=6, freq="M")
     data = history(frame, months)
     fig = go.Figure()
-    for name, color in [("spending", "#8D7AD4"), ("income", "#2CAB8D")]:
+    for name, color in [("spending", "#536CE1"), ("income", "#399D85")]:
         values = [v / 100 if exists else None for v, exists in zip(data[name], data.recorded)]
         fig.add_scatter(
             x=[m.strftime("%b %y") for m in months],
@@ -104,7 +103,7 @@ def trend_chart(frame, month):
         )
     fig.update_layout(legend=dict(orientation="h", y=1.02, x=0), hovermode="x unified")
     fig.update_yaxes(tickprefix="₹", rangemode="tozero", gridcolor="rgba(130,145,150,.22)")
-    return _style(fig, 280)
+    return _style(fig, 235)
 
 
 def printable_chart(values):

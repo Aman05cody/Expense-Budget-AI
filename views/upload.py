@@ -147,16 +147,23 @@ def _statement(ledger):
 
 def show():
     ledger, _ = selection()
-    header("Upload", "Import a bank statement or record a single transaction.")
-    source = st.radio(
-        "Entry method", ["Bank statement", "Manual entry"], horizontal=True, key=f"entry_{ledger}"
+    header("Add transactions", "Import a statement or record a payment in your ledger.")
+    entry_key = f"entry_{ledger}"
+    if st.session_state.pop("_open_manual_entry", False):
+        st.session_state[entry_key] = "Manual entry"
+    elif entry_key not in st.session_state:
+        st.session_state[entry_key] = "Bank statement"
+    source = st.segmented_control(
+        "Entry method",
+        ["Bank statement", "Manual entry"],
+        key=entry_key,
     )
     if months := st.session_state.pop(f"alert_months_{ledger}", None):
         frame = db.transactions(ledger)
         for label in months:
             month = pd.Period(label, freq="M")
             alerts(ledger, month, month_of(frame, month), show_month=True)
-    with st.container(border=True):
+    with st.container(border=True, key="import-panel"):
         if source == "Manual entry":
             _manual(ledger)
         else:

@@ -1,6 +1,23 @@
-# Streamlit also offers Light and Dark in Settings.
+# Light and dark share the same category and navigation colours.
 [theme]
-primaryColor = "#14987D"
+primaryColor = "#4B60DB"
+baseRadius = "medium"
+
+[theme.light]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F0F3FA"
+textColor = "#19243C"
+
+[theme.dark]
+backgroundColor = "#171E30"
+secondaryBackgroundColor = "#242D45"
+textColor = "#EEF2FD"
+
+[theme.sidebar]
+backgroundColor = "#182139"
+secondaryBackgroundColor = "#293451"
+textColor = "#E6ECFF"
+primaryColor = "#AFC2FF"
 
 [server]
 maxUploadSize = 12
@@ -11,4 +28,3 @@ gatherUsageStats = false
 
 [client]
 toolbarMode = "viewer"
-
